@@ -6,13 +6,13 @@ function TestAPI() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Giả sử bạn lưu token vào localStorage sau khi login
+  // Lấy JWT token từ localStorage sau khi login (hoặc thay bằng placeholder khi test)
   const token =
-    "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQURNSU4iLCJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJpYXQiOjE3NTk4OTA0NTEsImV4cCI6MTc2MjQ4MjQ1MX0.e79L2tjVtk3ZN1UOhs8c61PwYuxIpZXIS1AYXCK2FKE";
+    JSON.parse(localStorage.getItem("USER_INFO"))?.token || "<YOUR_JWT_TOKEN>";
 
   const domain =
     process.env.REACT_APP_TASKFLOW_SERVICE_DOMAIN ||
-    BASE_URL+"/taskflow";
+    BASE_URL + "/taskflow";
 
   useEffect(() => {
     const fetchProjects = async () => {

@@ -1,7 +1,12 @@
 import axios from "axios";
 import { store } from "..";
 
-export const BASE_URL = "https://sgutodolist.com/api";
+const API_ORIGIN = (
+  process.env.REACT_APP_API_BASE_URL || "http://localhost:8080"
+).replace(/\/+$/, "");
+export const BASE_URL = API_ORIGIN.endsWith("/api")
+  ? API_ORIGIN
+  : `${API_ORIGIN}/api`;
 
 // axios instance
 export let https_auth = axios.create({

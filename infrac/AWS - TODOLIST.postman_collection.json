@@ -590,7 +590,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\": \"user3@gmail.com\",\n    \"password\": \"123456\"\n}",
+							"raw": "{\n    \"email\": \"user3@gmail.com\",\n    \"password\": \"<YOUR_PASSWORD>\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -723,7 +723,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\": \"hungnt.020404@gmail.com\",\n    \"password\": \"123456\"\n}",
+							"raw": "{\n    \"email\": \"hungnt.020404@gmail.com\",\n    \"password\": \"<YOUR_PASSWORD>\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -754,7 +754,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"username\": \"giaule0122@gmail.com\",\n    \"password\": \"123456\"\n}",
+							"raw": "{\n    \"username\": \"giaule0122@gmail.com\",\n    \"password\": \"<YOUR_PASSWORD>\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -801,7 +801,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"username\": \"giaule0122@gmail.com\",\n    \"password\": \"123456\"\n}",
+							"raw": "{\n    \"username\": \"giaule0122@gmail.com\",\n    \"password\": \"<YOUR_PASSWORD>\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2135,27 +2135,27 @@
 		},
 		{
 			"key": "access-token-admin",
-			"value": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJpYXQiOjE3NDk3MzUwNzMsImV4cCI6MTc1MjMyNzA3M30.voaIUW9GWFkEhFucQ6R9fRQ4ry9tHb3V2MGte7_4TYM"
+			"value": "<YOUR_JWT_TOKEN>"
 		},
 		{
 			"key": "access-token-user1",
-			"value": "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiJ1c2VyMUBnbWFpbC5jb20iLCJpYXQiOjE3NTk0OTI2NDEsImV4cCI6MTc2MjA4NDY0MX0._-OZeIjgj6JRUtBdK4SuPrYc9LC3s3qduF9MmUVryGQ"
+			"value": "<YOUR_JWT_TOKEN>"
 		},
 		{
 			"key": "refresh-token-user1",
-			"value": "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJyZWZyZXNoIiwic3ViIjoidXNlcjFAZ21haWwuY29tIiwiaWF0IjoxNzUwMTkwMzczLCJleHAiOjE3NTI3ODIzNzN9.B4h8Dfq1o5y0rJV5pE20IvC_vafe4cD-VGhKrnAuodk"
+			"value": "<YOUR_JWT_TOKEN>"
 		},
 		{
 			"key": "expired-access-token-user1",
-			"value": "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiJ1c2VyMUBnbWFpbC5jb20iLCJpYXQiOjE3NTAxOTU1ODcsImV4cCI6MTc1MDE5NTU4N30._vMUWA0AvzOZ_xRYha0ZzloF2q4YTzI2dQHrCEqu1L4"
+			"value": "<YOUR_JWT_TOKEN>"
 		},
 		{
 			"key": "invalid-signature-access-token-user1",
-			"value": "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJhY2Nlc3MiLCJzdWIiOiJ1c2VyMUBnbWFpbC5jb20iLCJpYXQiOjE3NTAxOTY4NzAsImV4cCI6MTc1MDE5Njg3MX0.rkUccJQIEfE823FuGDTcYQnna_TS_nP0P6W1GdEJr_U"
+			"value": "<YOUR_JWT_TOKEN>"
 		},
 		{
 			"key": "invalid-signature-refresh-token-user1",
-			"value": "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJyZWZyZXNoIiwic3ViIjoidXNlcjFAZ21haWwuY29tIiwiaWF0IjoxNzUwMTk2ODcwLCJleHAiOjE3NTI3ODg4NzB9.VCiOGLpjNRm8nsKtXi5kZPfLFEKfKTfBsp-tx1FXr8c"
+			"value": "<YOUR_JWT_TOKEN>"
 		},
 		{
 			"key": "auth-service-domain",
@@ -2163,7 +2163,7 @@
 		},
 		{
 			"key": "internal-api-gateway-token",
-			"value": "eyJhbGciOiJIUzI1NiJ9.eyJzZXJ2aWNlIjoiYXBpLWdhdGV3YXkiLCJ0eXAiOiJpbnRlcm5hbCIsInN1YiI6ImludGVybmFsLXRva2VuIiwiaWF0IjoxNzU5NTEzNDEyLCJleHAiOjE3NjIxMDU0MTJ9.5LxAqwRYRiAFHX1SSOXqP4S3kPMQbYzzC-H_nQE0SVA"
+			"value": "<YOUR_JWT_TOKEN>"
 		},
 		{
 			"key": "user-service-domain",

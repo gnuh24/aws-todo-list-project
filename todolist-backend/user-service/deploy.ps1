@@ -6,8 +6,12 @@
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 # ====== 1. CẤU HÌNH CHUNG ======
-$AWS_ACCOUNT_ID = "031133710884"
-$AWS_REGION = "ap-southeast-1"
+$AWS_ACCOUNT_ID = $env:AWS_ACCOUNT_ID
+if ([string]::IsNullOrWhiteSpace($AWS_ACCOUNT_ID)) {
+    Write-Error "Missing required environment variable: AWS_ACCOUNT_ID. Please set `$env:AWS_ACCOUNT_ID before running this script."
+    exit 1
+}
+$AWS_REGION = if ($env:AWS_REGION) { $env:AWS_REGION } else { "ap-southeast-1" }
 $CLUSTER_NAME = "SGUTodolist-Cluster"
 
 # ====== 2. THÔNG TIN DỊCH VỤ (USER SERVICE) ======

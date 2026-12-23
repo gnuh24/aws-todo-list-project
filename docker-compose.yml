@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   mysql:
     image: mysql:8.0.36
@@ -7,7 +5,8 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-      MYSQL_DATABASE: aws_todolist_database
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-}
+      MYSQL_DATABASE: ${DB_NAME:-aws_todolist_database}
     ports:
       - "3306:3306"
     volumes:
@@ -52,24 +51,21 @@ services:
     depends_on:
       - zookeeper
     ports:
-      - "9092:9092" # External listener
-      - "29092:29092" # Internal listener (cho Redpanda)
+      - "9092:9092"   # External listener (host)
+      - "29092:29092" # Internal listener (docker network)
     environment:
       - KAFKA_BROKER_ID=1
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
       - ALLOW_PLAINTEXT_LISTENER=yes
-
-      # ⚙️ 2 listener: internal (cho docker network) và external (cho host)
       - KAFKA_CFG_LISTENERS=INTERNAL://:29092,EXTERNAL://:9092
       - KAFKA_CFG_ADVERTISED_LISTENERS=INTERNAL://kafka_broker:29092,EXTERNAL://localhost:9092
       - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
       - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=INTERNAL
-
       - KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR=1
     volumes:
       - kafka_data:/bitnami/kafka
 
-  # ==== AKHQ ====
+  # ==== AKHQ (Kafka UI) ====
   akhq:
     image: tchiotludo/akhq:0.25.0
     container_name: akhq
@@ -86,11 +82,10 @@ services:
           connections:
             ktpm-cluster:
               properties:
-                bootstrap.servers: "kafka:29092"  # tên service Kafka trong compose
-
+                bootstrap.servers: "kafka:29092"
 
   # =====================
-  # 🌐 User Service (Spring Boot)
+  # User Service (Spring Boot)
   # =====================
   user-service:
     build:
@@ -105,26 +100,26 @@ services:
     ports:
       - "8081:8081"
     environment:
-      # ==== MySQL ====
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql_db:3306/aws_todolist_database?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD:
-
-      # ==== Redis ====
-      SPRING_DATA_REDIS_HOST: redis_cache
-      SPRING_DATA_REDIS_PORT: 6379
-
-      # ==== Kafka ====
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka_broker:29092
-
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      JWT_SECRET: ${JWT_SECRET}
+      DB_URL: ${DB_URL:-jdbc:mysql://mysql_db:3306/aws_todolist_database?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC}
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      REDIS_HOST: ${REDIS_HOST:-redis_cache}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka_broker:29092}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-
     networks:
       - default
 
   # =====================
-  # 🌐 Auth Service (Spring Boot)
+  # Auth Service (Spring Boot)
   # =====================
   auth-service:
     build:
@@ -139,30 +134,30 @@ services:
     ports:
       - "9999:9999"
     environment:
-      # ==== MySQL ====
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql_db:3306/aws_todolist_database?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD:
-
-      # ==== Redis ====
-      SPRING_DATA_REDIS_HOST: redis_cache
-      SPRING_DATA_REDIS_PORT: 6379
-
-      # ==== Kafka ====
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka_broker:29092
-
-    # ==== Optional custom env ====
-    # GATEWAY_URL: http://api_gateway:8080
-    # SERVER_PORT: 8081
-
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      JWT_SECRET: ${JWT_SECRET}
+      DOMAIN_FRONTEND: ${DOMAIN_FRONTEND:-http://localhost:3000}
+      DB_URL: ${DB_URL:-jdbc:mysql://mysql_db:3306/aws_todolist_database?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC}
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      REDIS_HOST: ${REDIS_HOST:-redis_cache}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka_broker:29092}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/api/auth/login/oauth2/code/google}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-
     networks:
       - default
 
   # =====================
-  # 🌐 TaskFlow Service (Spring Boot)
+  # TaskFlow Service (Spring Boot)
   # =====================
   taskflow-service:
     build:
@@ -177,30 +172,28 @@ services:
     ports:
       - "8082:8082"
     environment:
-      # ==== MySQL ====
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql_db:3306/aws_todolist_database?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD:
-
-      # ==== Redis ====
-      SPRING_DATA_REDIS_HOST: redis_cache
-      SPRING_DATA_REDIS_PORT: 6379
-
-      # ==== Kafka ====
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka_broker:29092
-
-    # ==== Optional custom env ====
-    # GATEWAY_URL: http://api_gateway:8080
-    # SERVER_PORT: 8082
-
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      JWT_SECRET: ${JWT_SECRET}
+      DB_URL: ${DB_URL:-jdbc:mysql://mysql_db:3306/aws_todolist_database?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC}
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      REDIS_HOST: ${REDIS_HOST:-redis_cache}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka_broker:29092}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      AWS_REGION: ${AWS_REGION:-ap-southeast-1}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-aws-todoist}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-
     networks:
       - default
 
   # =====================
-  # 🌐 TaskFlow Service (Spring Boot)
+  # Notification Service (Spring Boot)
   # =====================
   notification-service:
     build:
@@ -215,32 +208,31 @@ services:
     ports:
       - "9998:9998"
     environment:
-      # ==== MySQL ====
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql_db:3306/aws_todolist_database?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD:
-      
-      # ==== Redis ====
-      SPRING_DATA_REDIS_HOST: redis_cache
-      SPRING_DATA_REDIS_PORT: 6379
-
-      # ==== Kafka ====
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka_broker:29092
-
-
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      JWT_SECRET: ${JWT_SECRET}
+      DOMAIN_FRONTEND: ${DOMAIN_FRONTEND:-http://localhost:3000}
+      DB_URL: ${DB_URL:-jdbc:mysql://mysql_db:3306/aws_todolist_database?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC}
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      REDIS_HOST: ${REDIS_HOST:-redis_cache}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka_broker:29092}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-
     networks:
       - default
 
-
   # =====================
-  # 🌐 AI Model Service (Flask)
+  # AI Model Service (Flask + Gunicorn)
   # =====================
   ai-model-service:
     build:
-      context: ./model  # thư mục chứa app.py + model_label.joblib + Dockerfile
+      context: ./model
       dockerfile: Dockerfile
     container_name: ai-model-service
     restart: unless-stopped
@@ -252,7 +244,7 @@ services:
       - default
 
   # =====================
-  # 🌐 API Gateway (Spring Boot)
+  # API Gateway (Spring Cloud Gateway)
   # =====================
   api-gateway:
     build:
@@ -262,27 +254,26 @@ services:
     restart: unless-stopped
     depends_on:
       - redis
-      - user-service 
+      - user-service
       - auth-service
       - taskflow-service
+      - notification-service
       - ai-model-service
     ports:
       - "8080:8080"
     environment:
-      # ==== Redis ====
-      SPRING_DATA_REDIS_HOST: redis_cache
-      SPRING_DATA_REDIS_PORT: 6379
-
-      # ==== User Service ====
-      USER_SERVICE_URL: http://user-service:8081 # ✅ Gateway có thể gọi sang user-service qua network nội bộ
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      JWT_SECRET: ${JWT_SECRET}
+      REDIS_HOST: ${REDIS_HOST:-redis_cache}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      USER_SERVICE_URL: http://user-service:8081
       AUTH_SERVICE_URL: http://auth-service:9999
       TASKFLOW_SERVICE_URL: http://taskflow-service:8082
       NOTIFICATION_SERVICE_URL: http://notification-service:9998
       AI_MODEL_SERVICE: http://ai-model-service:9997
-
     extra_hosts:
       - "host.docker.internal:host-gateway"
-
     networks:
       - default
 

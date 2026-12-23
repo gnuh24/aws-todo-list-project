@@ -31,7 +31,7 @@ function App() {
   return (
     <>
       <Toaster position="top-right" richColors closeButton duration={2500} />
-      <GoogleOAuthProvider clientId="100882842939-4lmau4i91h1b6q040efmnm7jun8fue2r.apps.googleusercontent.com">
+      <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID || ""}>
         <BrowserRouter>
           <Spinner></Spinner>
           <Routes>
